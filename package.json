@@ -1,0 +1,6 @@
+{
+  "name": "bigee",
+  "private": true,
+  "scripts": { "test": "node --test" },
+  "dependencies": { "web-push": "^3.6.7" }
+}
