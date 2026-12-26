@@ -204,9 +204,26 @@ function vNous() {
   <section><button class="b o" data-a="out">${demo ? L('Quitter la démo', 'Leave the demo') : L('Se déconnecter', 'Sign out')}</button></section></main>`;
 }
 const NAV = [['jour', 'home', "Aujourd'hui", 'Today'], ['plan', 'cal', 'Planning', 'Plan'], ['doms', 'grid', 'Domaines', 'Areas']];
+// La barre du bas reste en place d'un écran à l'autre : c'est ce qui permet de l'animer.
+// Le cercle plonge dans la barre, le creux glisse, le cercle ressort et son icône se dessine.
+const BAR = 'M0 0H355.8A16 16 0 0 1 370.85 10.55A31 31 0 0 0 429.15 10.55A16 16 0 0 1 444.2 0H800V110H0Z';
 function render() {
   if (!ME) return; document.documentElement.lang = lang;
-  $('#root').innerHTML = `<div id="app">${{ jour: vJour, plan: vPlan, doms: vDoms, dom: vDom, nous: vNous }[view]()}</div><nav><div>${NAV.map(([v, i, f, e]) => `<button data-a="nav" data-v="${v}" ${view === v || (view === 'dom' && v === 'doms') ? 'aria-current="page"' : ''} aria-label="${L(f, e)}" title="${L(f, e)}">${ic(i)}</button>`).join('')}</div></nav>`;
+  let nav = $('#root nav'); const fresh = !nav;
+  if (fresh) {
+    $('#root').innerHTML = `<div id="app"></div><nav><div class="dock"><span class="cut"><span class="mv"><svg viewBox="0 0 800 110" aria-hidden="true"><path d="${BAR}"/></svg></span></span><span class="mv"><span class="ball">${NAV.map(([, i]) => ic(i).replace('<path', '<path pathLength="1"')).join('')}</span></span>${NAV.map(([v, i]) => `<button data-a="nav" data-v="${v}">${ic(i)}</button>`).join('')}</div></nav>`;
+    nav = $('#root nav');
+  }
+  $('#app').innerHTML = { jour: vJour, plan: vPlan, doms: vDoms, dom: vDom, nous: vNous }[view]();
+  const box = nav.firstElementChild, ball = nav.querySelector('.ball'), at = NAV.findIndex(([v]) => v === (view === 'dom' ? 'doms' : view)), was = +(box.dataset.at ?? -1);
+  if (!fresh && at !== was && at >= 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const from = getComputedStyle(ball).transform, low = 'translateY(46px) scale(.5)';
+    ball.getAnimations().forEach((a) => a.id === 'dive' && a.cancel());
+    ball.animate([{ transform: from, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: low, offset: .28 }, { transform: low, offset: .42, easing: 'cubic-bezier(.2,.9,.3,1.15)' }, { transform: 'none' }], { duration: 640, id: 'dive' });
+  }
+  box.dataset.at = at; box.classList.toggle('off', at < 0); if (at >= 0) box.style.setProperty('--at', at);
+  ball.querySelectorAll('svg').forEach((x, n) => x.classList.toggle('on', n === at));
+  box.querySelectorAll('button').forEach((b, n) => { const t = L(NAV[n][2], NAV[n][3]); b.title = t; b.setAttribute('aria-label', t); n === at ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
 }
 const go = (v) => { view = v; render(); scrollTo(0, 0); };
 
