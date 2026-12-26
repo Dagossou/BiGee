@@ -1,6 +1,6 @@
-// BiGee — service worker v3 (mise à jour immédiate + hors-ligne + notifications)
-const CACHE = 'bigee-v3';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// BiGee — service worker v8 (mise à jour immédiate + hors-ligne + notifications)
+const CACHE = 'bigee-v8';
+const CORE = ['./', './index.html', './app.css', './app.js', './plan-core.js', './vendor/supabase.js', './manifest.webmanifest', './icon-192.png', './art-1.webp', './art-2.webp', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -37,14 +37,13 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Autres ressources : cache d'abord, sinon réseau (et on met en cache)
-  e.respondWith(
-    caches.match(req).then((c) => c || fetch(req).then((r) => {
-      const cp = r.clone();
-      caches.open(CACHE).then((x) => x.put(req, cp)).catch(() => {});
-      return r;
-    }).catch(() => c))
-  );
+  if (url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+  // Fichiers de l'app : réseau d'abord, cache si hors-ligne, pour ne jamais mélanger deux versions.
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try { const r = await fetch(req); if (r.ok) cache.put(req, r.clone()); return r; }
+    catch (_) { return (await cache.match(req)) || Response.error(); }
+  })());
 });
 
 // Notifications poussées par le serveur (rappels)
@@ -52,7 +51,7 @@ self.addEventListener('push', (e) => {
   let data = { title: 'BiGee', body: 'Rappel' };
   try { if (e.data) data = e.data.json(); } catch (_) {}
   e.waitUntil(self.registration.showNotification(data.title || 'BiGee', {
-    body: data.body || '', icon: 'icon-192.png', badge: 'icon-192.png'
+    body: data.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: data.tag
   }));
 });
 
