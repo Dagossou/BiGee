@@ -1,5 +1,5 @@
-// BiGee — service worker v8 (mise à jour immédiate + hors-ligne + notifications)
-const CACHE = 'bigee-v8';
+// BiGee — service worker v9 (mise à jour immédiate + hors-ligne + notifications)
+const CACHE = 'bigee-v9';
 const CORE = ['./', './index.html', './app.css', './app.js', './plan-core.js', './vendor/supabase.js', './manifest.webmanifest', './icon-192.png', './art-1.webp', './art-2.webp', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
