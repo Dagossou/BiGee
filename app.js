@@ -215,6 +215,7 @@ function render() {
     nav = $('#root nav');
   }
   $('#app').innerHTML = { jour: vJour, plan: vPlan, doms: vDoms, dom: vDom, nous: vNous }[view]();
+  ready();
   const box = nav.firstElementChild, ball = nav.querySelector('.ball'), at = NAV.findIndex(([v]) => v === (view === 'dom' ? 'doms' : view)), was = +(box.dataset.at ?? -1);
   if (!fresh && at !== was && at >= 0 && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const from = getComputedStyle(ball).transform, low = 'translateY(46px) scale(.5)';
@@ -357,13 +358,21 @@ async function subscribe() {
 const setMe = async () => { if (!demo) await supa.rpc('plan_set_me', { p_tz: TZ, p_lang: lang }); };
 
 // ---------- entrée ----------
-const gate = (h) => { ME = null; $('#root').innerHTML = `<div class="gate"><div class="hero"><h2>BiGee</h2>${art(1)}</div>${h}</div>`; };
+// Fin de l'ouverture : l'app est prête, on laisse finir un tour d'animation (une seule fois par lancement).
+let opened = false;
+function ready() {
+  const s = $('#splash'); if (!s || opened) return; opened = true;
+  let again; try { again = sessionStorage.getItem('bigee-vu'); sessionStorage.setItem('bigee-vu', '1'); } catch { /* stockage bloqué */ }
+  const calm = again || matchMedia('(prefers-reduced-motion:reduce)').matches;
+  setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 300); }, calm ? 0 : Math.max(0, 1300 - performance.now()));
+}
+const gate = (h, busy) => { ME = null; if (!busy) ready(); $('#root').innerHTML = `<div class="gate"><div class="hero"><h2>BiGee</h2>${art(1)}</div>${h}</div>`; };
 const loginView = (m = '') => gate(`<h1 style="margin-top:14px">${L('Se connecter', 'Sign in')}</h1><label>Email<input id="em" type="email" autocomplete="email"></label><label>${L('Mot de passe', 'Password')}<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="lerr">${esc(m)}</p><button class="b" data-a="login">${L('Se connecter', 'Sign in')}</button><button class="b o" style="margin-top:0" data-a="demo">${L('Démo', 'Demo')}</button>`);
 async function login() { const { error } = await supa.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value }); if (error) $('#lerr').textContent = /invalid/i.test(error.message) ? L('Email ou mot de passe incorrect.', 'Wrong email or password.') : error.message; }
 async function enter(session) {
   if (!session) { user = null; return loginView(); }
   if (user === session.user.id) return; user = session.user.id;
-  gate(`<p class="mut">${L('Ouverture…', 'Opening…')}</p>`);
+  gate(`<p class="mut">${L('Ouverture…', 'Opening…')}</p>`, true);
   const stop = (h, p) => { user = null; gate(`<h1 style="margin-top:14px">${h}</h1><p>${p}</p><button class="b" data-a="retry">${L('Réessayer', 'Try again')}</button><button class="b o" style="margin-top:0" data-a="out">${L('Se déconnecter', 'Sign out')}</button>`); };
   const r = await supa.rpc('plan_me');
   if (r.error && r.error.code === 'PGRST202') return stop(L('Mise à jour de la base à faire', 'Database update needed'), L('Lance d’abord le script SQL 2027 dans Supabase, puis réessaie.', 'First run the 2027 SQL script in Supabase, then try again.'));

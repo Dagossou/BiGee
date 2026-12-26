@@ -15,8 +15,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
+<style>
+/* Ouverture animée : dans la page pour s'afficher avant tout le reste, au même endroit que le petit logo d'Android */
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#f4f3f8;transition:opacity .28s}
+#splash svg{width:56px;height:56px;border-radius:15.4px;background:#261a66;overflow:hidden;transition:transform .28s ease-in;animation:sp-t 1.25s .2s infinite}
+#splash path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;animation:sp-g 1.25s .2s infinite}
+#splash .o{animation-delay:.29s}
+#splash.out{opacity:0}#splash.out svg{transform:scale(1.35)}
+@keyframes sp-g{0%{transform:none;animation-timing-function:ease-out}14%{transform:translateX(-1.3px);animation-timing-function:cubic-bezier(.6,0,.9,.6)}38%{transform:translateX(18px);animation-timing-function:step-end}39%{transform:translateX(-18px);animation-timing-function:cubic-bezier(.15,.7,.3,1)}66%{transform:translateX(.9px);animation-timing-function:ease-in-out}78%,100%{transform:none}}
+@keyframes sp-t{0%,100%{scale:1}14%{scale:.93}38%{scale:1.05}66%,99%{scale:1}}
+@media(prefers-reduced-motion:reduce){#splash svg,#splash path{animation:none}}
+</style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="o" stroke="#ef5f18" d="M7.4 7.8l4.2 4.2-4.2 4.2"/><path stroke="#fff" d="M12.8 7.8l4.2 4.2-4.2 4.2"/></svg></div>
 <div id="root"></div>
 <div id="sheet"></div>
 <div id="toast" role="status"></div>
