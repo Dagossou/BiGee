@@ -13,22 +13,32 @@
 <title>BiGee</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css">
 <style>
-/* Ouverture animée : dans la page pour s'afficher avant tout le reste, au même endroit que le petit logo d'Android */
-#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#f4f3f8;transition:opacity .28s}
-#splash svg{width:56px;height:56px;border-radius:15.4px;background:#261a66;overflow:hidden;transition:transform .28s ease-in;animation:sp-t 1.25s .2s infinite}
-#splash path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;animation:sp-g 1.25s .2s infinite}
-#splash .o{animation-delay:.29s}
-#splash.out{opacity:0}#splash.out svg{transform:scale(1.35)}
-@keyframes sp-g{0%{transform:none;animation-timing-function:ease-out}14%{transform:translateX(-1.3px);animation-timing-function:cubic-bezier(.6,0,.9,.6)}38%{transform:translateX(18px);animation-timing-function:step-end}39%{transform:translateX(-18px);animation-timing-function:cubic-bezier(.15,.7,.3,1)}66%{transform:translateX(.9px);animation-timing-function:ease-in-out}78%,100%{transform:none}}
-@keyframes sp-t{0%,100%{scale:1}14%{scale:.93}38%{scale:1.05}66%,99%{scale:1}}
-@media(prefers-reduced-motion:reduce){#splash svg,#splash path{animation:none}}
+/* Ouverture animée (12 s) : dans la page pour s'afficher avant tout le reste, au même endroit que le petit logo d'Android.
+   À chaque élan des flèches, deux arcs (orange : Diana, indigo : Daniel) avancent l'un vers l'autre ; le cercle se ferme et l'app s'ouvre. */
+html,body{margin:0;background:#f4f3f8}
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#f4f3f8;transition:opacity .35s}
+#splash>svg{grid-area:1/1}
+#splash .lg{width:56px;height:56px;border-radius:15.4px;background:#261a66;overflow:hidden;transition:transform .35s ease-in;animation:sp-t 1.5s infinite}
+#splash .lg path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;animation:sp-g 1.5s infinite}
+#splash .lg .o{animation-delay:.09s}
+#splash .rg{width:132px;height:132px;overflow:visible;fill:none;stroke-width:3;stroke-linecap:round;opacity:0;transition:transform .35s ease-in;animation:sp-i .5s .25s forwards}
+#splash .rg path{stroke-dasharray:1 2;animation:sp-a 12s both}
+#splash .rg g{transform-origin:66px 66px;animation:sp-r 12s both}
+#splash.out{opacity:0}#splash.out>svg{transform:scale(1.3)}
+@keyframes sp-g{0%{transform:none;animation-timing-function:ease-out}14%{transform:translateX(-1.3px);animation-timing-function:cubic-bezier(.6,0,.9,.6)}36%{transform:translateX(25px);animation-timing-function:step-end}37%{transform:translateX(-25px);animation-timing-function:cubic-bezier(.15,.7,.3,1)}64%{transform:translateX(.9px);animation-timing-function:ease-in-out}76%,100%{transform:none}}
+@keyframes sp-t{0%,100%{scale:1}14%{scale:.94}36%{scale:1.04}64%,99%{scale:1}}
+@keyframes sp-i{to{opacity:1}}
+@keyframes sp-a{0%{stroke-dashoffset:1}3.00%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.3,.1,.2,1)}10.00%{stroke-dashoffset:0.875}15.50%{stroke-dashoffset:0.875;animation-timing-function:cubic-bezier(.3,.1,.2,1)}22.50%{stroke-dashoffset:0.75}28.00%{stroke-dashoffset:0.75;animation-timing-function:cubic-bezier(.3,.1,.2,1)}35.00%{stroke-dashoffset:0.625}40.50%{stroke-dashoffset:0.625;animation-timing-function:cubic-bezier(.3,.1,.2,1)}47.50%{stroke-dashoffset:0.5}53.00%{stroke-dashoffset:0.5;animation-timing-function:cubic-bezier(.3,.1,.2,1)}60.00%{stroke-dashoffset:0.375}65.50%{stroke-dashoffset:0.375;animation-timing-function:cubic-bezier(.3,.1,.2,1)}72.50%{stroke-dashoffset:0.25}78.00%{stroke-dashoffset:0.25;animation-timing-function:cubic-bezier(.3,.1,.2,1)}85.00%{stroke-dashoffset:0.125}90.50%{stroke-dashoffset:0.125;animation-timing-function:cubic-bezier(.3,.1,.2,1)}97.50%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes sp-r{0%{transform:rotate(0deg)}3.00%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}10.00%{transform:rotate(22.5deg)}15.50%{transform:rotate(22.5deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}22.50%{transform:rotate(45deg)}28.00%{transform:rotate(45deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}35.00%{transform:rotate(67.5deg)}40.50%{transform:rotate(67.5deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}47.50%{transform:rotate(90deg)}53.00%{transform:rotate(90deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}60.00%{transform:rotate(112.5deg)}65.50%{transform:rotate(112.5deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}72.50%{transform:rotate(135deg)}78.00%{transform:rotate(135deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}85.00%{transform:rotate(157.5deg)}90.50%{transform:rotate(157.5deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}97.50%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="o" stroke="#ef5f18" d="M7.4 7.8l4.2 4.2-4.2 4.2"/><path stroke="#fff" d="M12.8 7.8l4.2 4.2-4.2 4.2"/></svg></div>
+<div id="splash" aria-hidden="true"><svg class="rg" viewBox="0 0 132 132"><circle cx="66" cy="66" r="58" stroke="#e3dff0"/><path pathLength="1" stroke="#ef5f18" d="M66 8a58 58 0 010 116"/><path pathLength="1" stroke="#261a66" d="M66 124a58 58 0 010-116"/><g stroke="none"><circle cx="66" cy="8" r="6" fill="#ef5f18"/><circle cx="66" cy="124" r="6" fill="#261a66"/></g></svg><svg class="lg" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.66) translate(-12.2 -12)"><path class="o" stroke="#ef5f18" d="M7.4 7.8l4.2 4.2-4.2 4.2"/><path stroke="#fff" d="M12.8 7.8l4.2 4.2-4.2 4.2"/></g></svg></div>
+<!-- après l'ouverture, pour que l'animation parte sans attendre ces fichiers -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
 <div id="root"></div>
 <div id="sheet"></div>
 <div id="toast" role="status"></div>

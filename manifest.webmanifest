@@ -16,9 +16,11 @@
     {"src": "icons/ouverture-256.png", "sizes": "256x256", "type": "image/png", "purpose": "maskable"},
     {"src": "icons/logo-287.png", "sizes": "287x287", "type": "image/png", "purpose": "maskable"},
     {"src": "icons/ouverture-288.png", "sizes": "288x288", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/logo-319.png", "sizes": "319x319", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/logo-312.png", "sizes": "312x312", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/ouverture-313.png", "sizes": "313x313", "type": "image/png", "purpose": "maskable"},
     {"src": "icons/ouverture-320.png", "sizes": "320x320", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/logo-335.png", "sizes": "335x335", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/logo-332.png", "sizes": "332x332", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/ouverture-333.png", "sizes": "333x333", "type": "image/png", "purpose": "maskable"},
     {"src": "icons/ouverture-336.png", "sizes": "336x336", "type": "image/png", "purpose": "maskable"},
     {"src": "icons/ouverture-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     {"src": "icons/ouverture-1024.png", "sizes": "1024x1024", "type": "image/png", "purpose": "maskable"}
