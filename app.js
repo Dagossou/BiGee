@@ -17,6 +17,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString
 
 // ---------- icônes et domaines ----------
 const IC = { check: 'M5 12.5l4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M6 6l12 12M18 6L6 18', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M5 9l7 7 7-7', book: 'M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14', go: 'M5 6l6 6-6 6M12 6l6 6-6 6',
+  home: 'M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19zM12 16.5v-2',
   sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', two: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 6.5M17.5 14.3c2.4.7 4 2.8 4 5.7',
   spirituel: 'M12 3v18M6.5 8.5h11', sante: 'M3 12h4l2.5-6 4.5 12 2.5-6H21', relation: 'M12 20S4 15 4 9.2A4.2 4.2 0 0112 7a4.2 4.2 0 018 2.2C20 15 12 20 12 20z', finances: 'M12 3v18M16.5 7.5C15.5 6 14 5.5 12 5.5c-2.5 0-4.5 1.2-4.5 3.2 0 4.3 9.3 2.2 9.3 6.6 0 2-2.1 3.2-4.8 3.2-2.3 0-4.1-.8-5-2.5', carriere: 'M3.5 8h17v11.5h-17zM8.5 8V4.5h7V8M3.5 13h17', mariage: 'M9 21a6 6 0 100-12 6 6 0 000 12zM15 21a6 6 0 100-12M15 9a6 6 0 00-3 .8M9.5 3h5l-2.5 3.5z' };
 const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
@@ -117,47 +118,61 @@ function brief(it) {
 const pp = (w, f) => `<span class="pp${f ? ' f' : ''}" style="--p:var(--${PC[w][0]})" title="${esc(wn(w))}${f ? ' ✓' : ''}">${PC[w][1]}</span>`;
 const maybe = (o) => (o.tentative ? `&nbsp;<i class="q" title="${L('à confirmer', 'to confirm')}" aria-label="${L('à confirmer', 'to confirm')}">?</i>` : '');
 const plus = (a, l) => `<button class="pl" data-a="${a}" aria-label="${l}">${ic('plus')}</button>`;
-const bar = (v, c, no) => `<span class="ln${no ? ' no' : ''}"><i style="width:${v * 100}%;--p:var(--${c})"></i></span>`;
+const bar = (v, c, no, t) => `<span class="ln${no ? ' no' : ''}" title="${t}"><i style="width:${v * 100}%;--p:var(--${c})"></i></span>`;
 const unfolded = new Set();
-const fold = (k, t, h) => `<section><button class="fo" data-a="fold" data-k="${k}" aria-expanded="${unfolded.has(k)}"><h2>${t}</h2>${ic('down')}</button>${unfolded.has(k) ? h : ''}</section>`;
+const fold = (k, t, h) => `<section><button class="fo" data-a="fold" data-k="${k}" aria-expanded="${unfolded.has(k)}"><h2>${t}</h2>${ic('down')}</button>${unfolded.has(k) ? `<div class="panel">${h}</div>` : ''}</section>`;
+const qty = (o, m, k) => { const it = o.item; return `<span class="qty"><button data-a="dec" ${k} aria-label="${L('Moins', 'Less')}">${ic('minus')}</button><b>${nf(val(o, m))}${it.unit?.startsWith('/') ? esc(it.unit) : '/' + nf(it.target) + ' ' + esc(it.unit || '')}</b><button data-a="inc" ${k} aria-label="${L('Plus', 'More')}">${ic('plus')}</button></span>`; };
 function row(o) {
   const it = o.item, m = mine(it), r = it.key === 'debrief' && P.reading(D.plan_readings, P.num(o.origin)), oth = it.who === 'Chacun' ? other() : it.who === other() ? other() : null;
   const sub = [hm(it.time), r ? L(r.passage, r.passage_en || r.passage) : ''].filter(Boolean).join(' · ');
   const k = `data-id="${esc(it.id)}" data-day="${o.origin}"`;
   let ctl = '';
-  if (m && it.measure === 'number') ctl = `<span class="qty"><button data-a="dec" ${k} aria-label="${L('Moins', 'Less')}">${ic('minus')}</button><b>${nf(val(o, m))}${it.unit?.startsWith('/') ? esc(it.unit) : '/' + nf(it.target) + ' ' + esc(it.unit || '')}</b><button data-a="inc" ${k} aria-label="${L('Plus', 'More')}">${ic('plus')}</button></span>`;
+  if (m && it.measure === 'number') ctl = qty(o, m, k);
   else if (m) ctl = `<button class="ck" data-a="check" ${k} aria-pressed="${done(o, m)}" aria-label="${esc(tt(it))}">${ic('check')}</button>`;
   return `<div class="row${m && it.measure === 'number' && tt(it).length > 16 ? ' nb' : ''}${m && done(o, m) ? ' ok' : ''}" style="--c:var(--${esc(it.domain)})"><span class="dic" title="${esc(dn(it.domain))}">${ic(DOM[it.domain] ? it.domain : 'check')}</span>
   <button class="t" data-a="open" ${k}><b>${esc(tt(it))}${maybe(it)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</button><span class="act">${oth ? pp(oth, done(o, oth)) : ''}${ctl}</span></div>`;
 }
-const list = (occ) => (occ.length ? occ.map(row).join('') : `<p class="mut" style="padding-block:14px">${L('Rien de prévu', 'Nothing planned')}</p>`);
-const head = (t) => `<div class="hd">${t || `<span class="logo"><i>${ic('go')}</i>BiGee</span>`}<span class="hr"><button class="add" data-a="new" aria-label="${L('Ajouter une activité', 'Add an activity')}">${ic('plus')}</button><button class="me" data-a="nav" data-v="nous" aria-label="${L('Réglages', 'Settings')}">${pp(me(), true)}</button></span></div>`;
+const none = () => `<p class="mut">${L('Rien de prévu', 'Nothing planned')}</p>`;
+const head = (t, sub, back) => `<div class="hd">${back ? `<button class="ib" data-a="nav" data-v="doms" aria-label="${L('Retour aux domaines', 'Back to areas')}">${ic('left')}</button>` : `<button class="me" data-a="nav" data-v="nous" aria-label="${L('Réglages', 'Settings')}">${pp(me(), true)}</button>`}<div><h1>${t}</h1>${sub ? `<span>${sub}</span>` : ''}</div><button class="ib add" data-a="new" aria-label="${L('Ajouter une activité', 'Add an activity')}">${ic('plus')}</button></div>`;
+const art = (n) => `<img src="art-${n}.webp" alt="" decoding="async">`;
+const KS = ['var(--or)', 'var(--lil)', 'var(--pea)', '#fff'];
+// Une activité à heure fixe = une carte ; le reste (habitudes) = une ligne.
+function card(o, i, size) {
+  const it = o.item, m = mine(it), oth = it.who === 'Chacun' ? other() : it.who === other() ? other() : null, k = `data-id="${esc(it.id)}" data-day="${o.origin}"`, r = it.key === 'debrief' && P.reading(D.plan_readings, P.num(o.origin));
+  return `<div class="card ${size}${m && done(o, m) ? ' ok' : ''}" style="--k:${KS[i % 4]}"><button class="t" data-a="open" ${k}><span class="ks"><span class="ki" title="${esc(dn(it.domain))}">${ic(DOM[it.domain] ? it.domain : 'check')}</span>${maybe(it).replace('&nbsp;', '')}</span><h3>${esc(tt(it))}</h3><span class="h">${[hm(it.time), r ? esc(L(r.passage, r.passage_en || r.passage)) : ''].filter(Boolean).join(' · ')}</span></button>
+  <div class="ft"><span class="duos">${it.who === 'Ensemble' ? P.PEOPLE.map((p) => pp(p, true)).join('') : oth ? pp(oth, done(o, oth)) : ''}</span>${!m ? '' : it.measure === 'number' ? qty(o, m, k) : `<button class="ck" data-a="check" ${k} aria-pressed="${done(o, m)}" aria-label="${esc(tt(it))}">${ic('check')}</button>`}</div></div>`;
+}
+function cards(occ, r) {
+  const n = occ.length + (r ? 1 : 0), size = (i) => (n === 1 ? 'full' : !i && n > 2 ? 'tall' : n > 3 && i === n - 1 && n % 2 === 0 ? 'full' : '');
+  return n ? `<div class="cards">${occ.map((o, i) => card(o, i, size(i))).join('')}${r ? `<div class="card ${size(n - 1)}" style="--k:var(--lil)"><button class="t" data-a="dom" data-k="spirituel"><span class="ks"><span class="ki">${ic('book')}</span></span><h3>${esc(L(r.passage, r.passage_en || r.passage))}</h3></button>${art(2)}</div>` : ''}</div>` : '';
+}
+const split2 = (occ) => [occ.filter((o) => o.item.time), occ.filter((o) => !o.item.time)];
 
 function vJour() {
-  const n = P.num(sel), m0 = P.monday(n), t = today(), ln = lanes(m0), occ = P.on(D.plan_items, n), hour = new Date().getHours();
-  const day = [...occ.filter((o) => o.item.time), ...occ.filter((o) => !o.item.time)], left = occ.filter((o) => mine(o.item) && !done(o, mine(o.item))).length;
-  const r = P.reading(D.plan_readings, n), first = D.plan_items.filter((i) => i.freq === 'daily' && i.start_date && !i.archived).map((i) => i.start_date).sort()[0];
-  const wait = !occ.length && first && first > sel, run = Object.keys(DOM).filter((k) => ln[k].Diana.t + ln[k].Daniel.t);
-  const half = Math.ceil(day.length / 2);
-  return `<div class="top">${head()}<div class="duo"><div>
-  <h1>${sel === t ? `${hour >= 18 || hour < 5 ? L('Bonsoir', 'Good evening') : L('Bonjour', 'Hello')} ${me()}` : cap(fd(sel, { weekday: 'long', day: 'numeric', month: 'long' }))}</h1>
-  ${occ.length ? `<p class="mut" style="margin-top:4px">${left ? L(`${left} à faire`, `${left} to do`) : L('Tout est fait !', 'All done!')}</p>` : ''}
-  <div class="wk">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = P.str(m0 + i); return `<button data-a="day" data-day="${d}" class="${d === t ? 'now' : ''}" aria-pressed="${d === sel}" aria-label="${fd(d, { weekday: 'long', day: 'numeric', month: 'long' })}">${dayName(P.dow(m0 + i), 'narrow')}<b>${+d.slice(8)}</b></button>`; }).join('')}</div></div>
-  ${run.length ? `<div class="prog"><span></span>${P.PEOPLE.map((p) => { const x = run.map((k) => ln[k][p]); return `<span class="n">${p}<span>${x.reduce((q, y) => q + y.d, 0)}/${x.reduce((q, y) => q + y.t, 0)}</span></span>`; }).join('')}${run.map((k) => `<button style="--c:var(--${k})" data-a="dom" data-k="${k}" aria-label="${dn(k)} : ${P.PEOPLE.map((p) => `${p} ${ln[k][p].d}/${ln[k][p].t}`).join(', ')}">${ic(k)}${P.PEOPLE.map((p) => bar(ln[k][p].t && ln[k][p].d / ln[k][p].t, PC[p][0], !ln[k][p].t)).join('')}</button>`).join('')}</div>` : ''}</div></div>
-  <main>${wait ? `<button class="b" style="margin-top:24px" data-a="day" data-day="${first}">${L('Début le ', 'Starts ')}${fd(first, { day: 'numeric', month: 'long' })} ${ic('right')}</button>` : `<section class="split"><div>${day.length ? day.slice(0, half).map(row).join('') : list([])}</div><div>${day.slice(half).map(row).join('')}
-  ${r ? `<button class="row read" style="--c:var(--spirituel)" data-a="dom" data-k="spirituel"><span class="dic">${ic('book')}</span><b>${esc(L(r.passage, r.passage_en || r.passage))}</b>${ic('right')}</button>` : ''}</div></section>`}</main>`;
+  const n = P.num(sel), m0 = P.monday(n), t = today(), ln = lanes(m0), occ = P.on(D.plan_items, n), hour = new Date().getHours(), [timed, free] = split2(occ);
+  const todo = occ.filter((o) => mine(o.item) && !done(o, mine(o.item))), left = todo.length, now = new Date().toTimeString().slice(0, 5), next = todo.find((o) => o.item.time && (sel !== t || o.item.time >= now));
+  const r = P.reading(D.plan_readings, n), first = D.plan_items.filter((i) => i.freq === 'daily' && i.start_date && !i.archived).map((i) => i.start_date).sort()[0], wait = !occ.length && first && first > sel;
+  const tot = (p) => Object.values(ln).reduce((q, x) => [q[0] + x[p].d, q[1] + x[p].t], [0, 0]).join('/');
+  const day = cap(fd(sel, { weekday: 'long', day: 'numeric', month: 'long' }));
+  return `${head(sel === t ? `${hour >= 18 || hour < 5 ? L('Bonsoir', 'Good evening') : L('Bonjour', 'Hello')} ${me()}` : day, sel === t ? day : '')}<main class="split"><div>
+  <div class="hero"><div><h2>${wait ? L('Début le ', 'Starts ') + fd(first, { day: 'numeric', month: 'long' }) : !occ.length ? L('Rien de prévu', 'Nothing planned') : left ? L(`${left} à faire`, `${left} to do`) : L('Tout est fait !', 'All done!')}</h2>${next ? `<p>${hm(next.item.time)} · ${esc(tt(next.item))}</p>` : ''}</div>${wait ? `<button class="go" data-a="day" data-day="${first}">${L('Voir', 'View')}${ic('right')}</button>` : `<div class="ppl" title="${L('Cette semaine', 'This week')}">${P.PEOPLE.map((p) => `<span>${pp(p, true)}${tot(p)}</span>`).join('')}</div>`}${art(1)}</div>
+  <div class="wk">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = P.str(m0 + i), has = P.on(D.plan_items, m0 + i).some((o) => o.item.freq !== 'daily'); return `<button data-a="day" data-day="${d}" class="${d === t ? 'now' : ''}${has ? ' has' : ''}" aria-pressed="${d === sel}" aria-label="${fd(d, { weekday: 'long', day: 'numeric', month: 'long' })}">${dayName(P.dow(m0 + i), 'short').replace('.', '')}<b>${+d.slice(8)}</b></button>`; }).join('')}</div></div>
+  <div>${timed.length || (r && occ.length) ? `<section><h2>${L('Votre plan', 'Your plan')}</h2>${cards(timed, r)}</section>` : ''}
+  ${free.length ? `<section><h2>${L('Habitudes', 'Habits')}</h2><div class="panel">${free.map(row).join('')}</div></section>` : ''}</div></main>`;
 }
 function vPlan() {
   const [y, m] = month.split('-').map(Number), n1 = P.num(month + '-01'), g0 = P.monday(n1), t = today();
   const last = P.num(P.str(Date.UTC(y, m, 0) / 864e5)), cells = Math.ceil((last - g0 + 1) / 7) * 7;
   const items = D.plan_items.filter((i) => i.freq !== 'daily' && (!filter || P.concerns(i, filter))); // les habitudes du jour restent dans Aujourd'hui
-  return `<div class="top">${head()}<div class="mon"><button data-a="mon" data-d="-1" aria-label="${L('Mois précédent', 'Previous month')}">${ic('left')}</button><h1>${cap(fd(month + '-01', { month: 'long', year: 'numeric' }))}</h1><button data-a="mon" data-d="1" aria-label="${L('Mois suivant', 'Next month')}">${ic('right')}</button></div>
+  const [timed, free] = split2(P.on(items, P.num(sel)));
+  return `${head(L('Planning', 'Plan'))}<main class="split"><div><div class="panel"><div class="mon"><button data-a="mon" data-d="-1" aria-label="${L('Mois précédent', 'Previous month')}">${ic('left')}</button><h2>${cap(fd(month + '-01', { month: 'long', year: 'numeric' }))}</h2><button data-a="mon" data-d="1" aria-label="${L('Mois suivant', 'Next month')}">${ic('right')}</button></div>
   <div class="cal">${DAYS.map((d) => `<span>${dayName(d, 'narrow')}</span>`).join('')}${Array.from({ length: cells }, (_, i) => { const n = g0 + i, d = P.str(n), ds = [...new Set(P.on(items, n).map((o) => o.item.domain))];
-    return `<button data-a="cal" data-day="${d}" class="${d.slice(0, 7) !== month ? 'out ' : ''}${d === t ? 'now' : ''}" aria-pressed="${d === sel}">${+d.slice(8)}<span class="dots">${ds.slice(0, 5).map((k) => `<i style="--c:var(--${esc(k)})"></i>`).join('')}</span></button>`; }).join('')}</div></div>
-  <main><section><div class="sh"><h2>${cap(fd(sel, { weekday: 'short', day: 'numeric', month: 'short' }))}</h2><div class="flt">${P.PEOPLE.map((p) => `<button data-a="flt" data-v="${filter === p ? '' : p}" aria-pressed="${filter === p}" aria-label="${L('Seulement ', 'Only ')}${p}">${pp(p, filter === p)}</button>`).join('')}</div></div>${list(P.on(items, P.num(sel)))}</section></main>`;
+    return `<button data-a="cal" data-day="${d}" class="${d.slice(0, 7) !== month ? 'out ' : ''}${d === t ? 'now' : ''}" aria-pressed="${d === sel}">${+d.slice(8)}<span class="dots">${ds.slice(0, 4).map((k) => `<i style="--c:var(--${esc(k)})"></i>`).join('')}</span></button>`; }).join('')}</div></div></div>
+  <div><section><div class="sh"><h2>${cap(fd(sel, { weekday: 'long', day: 'numeric', month: 'short' }))}</h2><div class="flt">${P.PEOPLE.map((p) => `<button data-a="flt" data-v="${filter === p ? '' : p}" aria-pressed="${filter === p}" aria-label="${L('Seulement ', 'Only ')}${p}">${pp(p, filter === p)}</button>`).join('')}</div></div>${timed.length + free.length ? cards(timed) + (free.length ? `<div class="panel"${timed.length ? ' style="margin-top:10px"' : ''}>${free.map(row).join('')}</div>` : '') : none()}</section></div></main>`;
 }
 function vDoms() {
-  return `<div class="top">${head()}<h1>${L('Domaines', 'Areas')}</h1></div><main><div class="areas">${Object.keys(DOM).map((k) => { const g = D.plan_goals.filter((x) => x.domain === k); return `<button data-a="dom" data-k="${k}" style="--c:var(--${k})">${ic(k)}<h3>${dn(k)}</h3>${bar(g.length && g.reduce((q, x) => q + goalPct(x), 0) / g.length, k, !g.length)}${ic('right')}</button>`; }).join('')}</div></main>`;
+  const ln = lanes(P.monday(P.num(today()))), K = ['var(--lil)', 'var(--or)', 'var(--pea)', '#fff', '#fff', 'var(--lil)'];
+  return `${head(L('Domaines', 'Areas'))}<main><div class="cards areas">${Object.keys(DOM).map((k, i) => `<button class="card area" data-a="dom" data-k="${k}" style="--k:${K[i]}">${ic(k)}<span style="width:100%"><h3>${dn(k)}</h3>${P.PEOPLE.map((p) => bar(ln[k][p].t && ln[k][p].d / ln[k][p].t, K[i] === 'var(--or)' && p === 'Diana' ? 'card' : PC[p][0], !ln[k][p].t, `${p} ${ln[k][p].d}/${ln[k][p].t}`)).join('')}</span></button>`).join('')}</div></main>`;
 }
 const goalRow = (g) => { const p = goalPct(g), num = g.kind === 'number';
   return `<button class="goal" data-a="goal" data-id="${esc(g.id)}"><span class="g1"><h3>${esc(tt(g))}</h3><span class="big">${num ? money(goalNow(g), g.unit) : `${g.steps.filter((s) => s.done).length}/${g.steps.length}`}</span></span><div class="bar"><i style="width:${p * 100}%"></i></div><small class="mut">${[P.PEOPLE.includes(g.who) ? g.who : '', num ? '→ ' + money(g.target_value, g.unit) : '', g.due_date ? fd(g.due_date, { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ')}</small></button>`; };
@@ -170,28 +185,28 @@ function vDom() {
   const entries = D.plan_income.slice().sort((x, w) => w.day.localeCompare(x.day)).map((r) => `<button class="stp" data-a="inc$" data-id="${esc(r.id)}">${pp(r.person, true)}<span style="flex:1">${esc(r.source || fd(r.day, { month: 'long' }))}</span><b>${money(r.amount)}</b></button>`).join('');
   const rows = D.plan_readings.slice().sort((x, w) => x.start_date.localeCompare(w.start_date)).map((r) => { const cur = P.num(r.start_date) <= t && t <= P.num(r.end_date);
     return `<button class="row li${P.num(r.end_date) < t ? ' ok' : ''}${cur ? ' cur' : ''}" data-a="read" data-id="${esc(r.id)}"><span class="t"><b>${esc(L(r.passage, r.passage_en || r.passage))}</b><span>${fd(r.start_date, { day: 'numeric', month: 'short' })}</span></span>${ic('right')}</button>`; }).join('');
-  return `<div class="top">${head(`<button class="bk" data-a="nav" data-v="doms" aria-label="${L('Retour aux domaines', 'Back to areas')}">${ic('left')}</button>`)}<h1>${dn(k)}</h1></div><main style="--c:var(--${k})"><div class="split"><div>
-  <section><div class="sh"><h2>${L('Objectifs', 'Goals')}</h2>${plus('newgoal', L('Ajouter un objectif', 'Add a goal'))}</div>${gs.map(goalRow).join('')}</section>
-  ${inc ? `<section><div class="sh"><h2>${L('Revenus', 'Income')}</h2>${plus('inc$', L('Noter un revenu', 'Record income'))}</div>${inc}</section>${entries ? fold('inc', L('Détail', 'Details'), entries) : ''}` : ''}</div><div>
-  ${dated.length ? `<section><h2>${L('Planning', 'Plan')}</h2>${dated.map(li).join('')}</section>` : ''}
+  return `${head(dn(k), '', true)}<main class="split" style="--c:var(--${k})"><div>
+  <section style="padding-top:0"><div class="sh"><h2>${L('Objectifs', 'Goals')}</h2>${plus('newgoal', L('Ajouter un objectif', 'Add a goal'))}</div>${gs.length ? `<div class="panel">${gs.map(goalRow).join('')}</div>` : ''}</section>
+  ${inc ? `<section><div class="sh"><h2>${L('Revenus', 'Income')}</h2>${plus('inc$', L('Noter un revenu', 'Record income'))}</div><div class="panel">${inc}</div></section>${entries ? fold('inc', L('Détail', 'Details'), entries) : ''}` : ''}</div><div>
+  ${dated.length ? `<section><h2>${L('Planning', 'Plan')}</h2><div class="panel">${dated.map(li).join('')}</div></section>` : ''}
   ${z.length ? fold('z-' + k, `${L('Sans date', 'No date')} <small class="mut">${z.length}</small>`, z.map(li).join('')) : ''}
-  ${k === 'spirituel' ? fold('read', L('Lectures', 'Readings'), rows + `<button class="lk" data-a="newread">${ic('plus')}${L('Ajouter', 'Add')}</button>`) : ''}</div></div></main>`;
+  ${k === 'spirituel' ? fold('read', L('Lectures', 'Readings'), rows + `<button class="lk" data-a="newread">${ic('plus')}${L('Ajouter', 'Add')}</button>`) : ''}</div></main>`;
 }
 const dayMonth = (i, f = 'long') => new Intl.DateTimeFormat(loc(), { month: f, timeZone: 'UTC' }).format(Date.UTC(2027, i, 15));
 function vNous() {
   const on = 'Notification' in window && Notification.permission === 'granted', ios = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone;
   const feed = ME.feed_token ? `${PROD}/api/calendar?t=${ME.feed_token}` : '';
-  return `<div class="top">${head()}<h1>${me()}</h1></div><main>
+  return `${head(me())}<main><div class="panel">
   <div class="set"><h3>${L('Langue', 'Language')}</h3><span class="flt">${['fr', 'en'].map((l) => `<button class="w" data-a="lang" data-v="${l}" aria-pressed="${lang === l}">${l === 'fr' ? 'Français' : 'English'}</button>`).join('')}</span></div>
   <div class="set"><span><h3>Notifications</h3>${ios ? `<small class="mut">${L('Ajoute d’abord BiGee à l’écran d’accueil', 'Add BiGee to your Home Screen first')}</small>` : ''}</span>${ios ? '' : on ? `<b class="yes">${ic('check')}</b>` : `<button class="b" data-a="push">${L('Activer', 'Turn on')}</button>`}</div>
   <div class="set"><h3>Google Agenda</h3>${feed ? `<a class="b" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(feed.replace('https:', 'webcal:'))}">${L('Relier', 'Link')}</a>` : `<small class="mut">${L('Après connexion', 'After sign-in')}</small>`}</div>
-  ${feed ? fold('gcal', L('Aide Google Agenda', 'Google Calendar help'), `<p class="mut sm">${L('À relier une fois, sur un ordinateur. Un changement peut mettre quelques heures à apparaître. Les habitudes quotidiennes n’y sont pas. Garde ton adresse pour toi.', 'Link it once, on a computer. Changes can take a few hours to show. Daily habits are left out. Keep your address to yourself.')}</p><button class="lk" data-a="copy" data-v="${esc(feed)}">${L('Copier mon adresse', 'Copy my address')}</button>`) : ''}
+  </div>${feed ? fold('gcal', L('Aide Google Agenda', 'Google Calendar help'), `<p class="mut sm">${L('À relier une fois, sur un ordinateur. Un changement peut mettre quelques heures à apparaître. Les habitudes quotidiennes n’y sont pas. Garde ton adresse pour toi.', 'Link it once, on a computer. Changes can take a few hours to show. Daily habits are left out. Keep your address to yourself.')}</p><button class="lk" data-a="copy" data-v="${esc(feed)}">${L('Copier mon adresse', 'Copy my address')}</button>`) : ''}
   <section><button class="b o" data-a="out">${demo ? L('Quitter la démo', 'Leave the demo') : L('Se déconnecter', 'Sign out')}</button></section></main>`;
 }
-const NAV = [['jour', 'sun', "Aujourd'hui", 'Today'], ['plan', 'cal', 'Planning', 'Plan'], ['doms', 'grid', 'Domaines', 'Areas']];
+const NAV = [['jour', 'home', "Aujourd'hui", 'Today'], ['plan', 'cal', 'Planning', 'Plan'], ['doms', 'grid', 'Domaines', 'Areas']];
 function render() {
   if (!ME) return; document.documentElement.lang = lang;
-  $('#root').innerHTML = `<div id="app">${{ jour: vJour, plan: vPlan, doms: vDoms, dom: vDom, nous: vNous }[view]()}</div><nav><div>${NAV.map(([v, i, f, e]) => `<button data-a="nav" data-v="${v}" ${view === v || (view === 'dom' && v === 'doms') ? 'aria-current="page"' : ''}>${ic(i)}${L(f, e)}</button>`).join('')}</div></nav>`;
+  $('#root').innerHTML = `<div id="app">${{ jour: vJour, plan: vPlan, doms: vDoms, dom: vDom, nous: vNous }[view]()}</div><nav><div>${NAV.map(([v, i, f, e]) => `<button data-a="nav" data-v="${v}" ${view === v || (view === 'dom' && v === 'doms') ? 'aria-current="page"' : ''} aria-label="${L(f, e)}" title="${L(f, e)}">${ic(i)}</button>`).join('')}</div></nav>`;
 }
 const go = (v) => { view = v; render(); scrollTo(0, 0); };
 
@@ -325,7 +340,7 @@ async function subscribe() {
 const setMe = async () => { if (!demo) await supa.rpc('plan_set_me', { p_tz: TZ, p_lang: lang }); };
 
 // ---------- entrée ----------
-const gate = (h) => { ME = null; $('#root').innerHTML = `<div class="gate"><span class="logo"><i>${ic('go')}</i>BiGee</span>${h}</div>`; };
+const gate = (h) => { ME = null; $('#root').innerHTML = `<div class="gate"><div class="hero"><h2>BiGee</h2>${art(1)}</div>${h}</div>`; };
 const loginView = (m = '') => gate(`<h1 style="margin-top:14px">${L('Se connecter', 'Sign in')}</h1><label>Email<input id="em" type="email" autocomplete="email"></label><label>${L('Mot de passe', 'Password')}<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="lerr">${esc(m)}</p><button class="b" data-a="login">${L('Se connecter', 'Sign in')}</button><button class="b o" style="margin-top:0" data-a="demo">${L('Démo', 'Demo')}</button>`);
 async function login() { const { error } = await supa.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value }); if (error) $('#lerr').textContent = /invalid/i.test(error.message) ? L('Email ou mot de passe incorrect.', 'Wrong email or password.') : error.message; }
 async function enter(session) {
