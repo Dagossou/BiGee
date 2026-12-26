@@ -115,8 +115,9 @@ function brief(it) {
 
 // ---------- écrans ----------
 const pp = (w, f) => `<span class="pp${f ? ' f' : ''}" style="--p:var(--${PC[w][0]})" title="${esc(wn(w))}${f ? ' ✓' : ''}">${PC[w][1]}</span>`;
-const maybe = (o) => (o.tentative ? ` <i class="q" title="${L('à confirmer', 'to confirm')}" aria-label="${L('à confirmer', 'to confirm')}">?</i>` : '');
+const maybe = (o) => (o.tentative ? `&nbsp;<i class="q" title="${L('à confirmer', 'to confirm')}" aria-label="${L('à confirmer', 'to confirm')}">?</i>` : '');
 const plus = (a, l) => `<button class="pl" data-a="${a}" aria-label="${l}">${ic('plus')}</button>`;
+const bar = (v, c, no) => `<span class="ln${no ? ' no' : ''}"><i style="width:${v * 100}%;--p:var(--${c})"></i></span>`;
 const unfolded = new Set();
 const fold = (k, t, h) => `<section><button class="fo" data-a="fold" data-k="${k}" aria-expanded="${unfolded.has(k)}"><h2>${t}</h2>${ic('down')}</button>${unfolded.has(k) ? h : ''}</section>`;
 function row(o) {
@@ -142,7 +143,7 @@ function vJour() {
   <h1>${sel === t ? `${hour >= 18 || hour < 5 ? L('Bonsoir', 'Good evening') : L('Bonjour', 'Hello')} ${me()}` : cap(fd(sel, { weekday: 'long', day: 'numeric', month: 'long' }))}</h1>
   ${occ.length ? `<p class="mut" style="margin-top:4px">${left ? L(`${left} à faire`, `${left} to do`) : L('Tout est fait !', 'All done!')}</p>` : ''}
   <div class="wk">${[0, 1, 2, 3, 4, 5, 6].map((i) => { const d = P.str(m0 + i); return `<button data-a="day" data-day="${d}" class="${d === t ? 'now' : ''}" aria-pressed="${d === sel}" aria-label="${fd(d, { weekday: 'long', day: 'numeric', month: 'long' })}">${dayName(P.dow(m0 + i), 'narrow')}<b>${+d.slice(8)}</b></button>`; }).join('')}</div></div>
-  ${run.length ? `<div class="track">${run.map((k) => `<button class="lane" style="--c:var(--${k})" data-a="dom" data-k="${k}" aria-label="${dn(k)}">${ic(k)}<div class="run">${P.PEOPLE.map((p) => (ln[k][p].t ? `<i class="${PC[p][0]}" style="--p:${ln[k][p].d / ln[k][p].t}" title="${p} ${ln[k][p].d}/${ln[k][p].t}">${PC[p][1]}</i>` : '')).join('')}</div><b class="fin"></b></button>`).join('')}</div>` : ''}</div></div>
+  ${run.length ? `<div class="prog"><span></span>${P.PEOPLE.map((p) => { const x = run.map((k) => ln[k][p]); return `<span class="n">${p}<span>${x.reduce((q, y) => q + y.d, 0)}/${x.reduce((q, y) => q + y.t, 0)}</span></span>`; }).join('')}${run.map((k) => `<button style="--c:var(--${k})" data-a="dom" data-k="${k}" aria-label="${dn(k)} : ${P.PEOPLE.map((p) => `${p} ${ln[k][p].d}/${ln[k][p].t}`).join(', ')}">${ic(k)}${P.PEOPLE.map((p) => bar(ln[k][p].t && ln[k][p].d / ln[k][p].t, PC[p][0], !ln[k][p].t)).join('')}</button>`).join('')}</div>` : ''}</div></div>
   <main>${wait ? `<button class="b" style="margin-top:24px" data-a="day" data-day="${first}">${L('Début le ', 'Starts ')}${fd(first, { day: 'numeric', month: 'long' })} ${ic('right')}</button>` : `<section class="split"><div>${day.length ? day.slice(0, half).map(row).join('') : list([])}</div><div>${day.slice(half).map(row).join('')}
   ${r ? `<button class="row read" style="--c:var(--spirituel)" data-a="dom" data-k="spirituel"><span class="dic">${ic('book')}</span><b>${esc(L(r.passage, r.passage_en || r.passage))}</b>${ic('right')}</button>` : ''}</div></section>`}</main>`;
 }
@@ -156,7 +157,7 @@ function vPlan() {
   <main><section><div class="sh"><h2>${cap(fd(sel, { weekday: 'short', day: 'numeric', month: 'short' }))}</h2><div class="flt">${P.PEOPLE.map((p) => `<button data-a="flt" data-v="${filter === p ? '' : p}" aria-pressed="${filter === p}" aria-label="${L('Seulement ', 'Only ')}${p}">${pp(p, filter === p)}</button>`).join('')}</div></div>${list(P.on(items, P.num(sel)))}</section></main>`;
 }
 function vDoms() {
-  return `<div class="top">${head()}<h1>${L('Domaines', 'Areas')}</h1></div><main><div class="tiles">${Object.keys(DOM).map((k) => `<button data-a="dom" data-k="${k}" style="--c:var(--${k})">${ic(k)}<h3>${dn(k)}</h3></button>`).join('')}</div></main>`;
+  return `<div class="top">${head()}<h1>${L('Domaines', 'Areas')}</h1></div><main><div class="areas">${Object.keys(DOM).map((k) => { const g = D.plan_goals.filter((x) => x.domain === k); return `<button data-a="dom" data-k="${k}" style="--c:var(--${k})">${ic(k)}<h3>${dn(k)}</h3>${bar(g.length && g.reduce((q, x) => q + goalPct(x), 0) / g.length, k, !g.length)}${ic('right')}</button>`; }).join('')}</div></main>`;
 }
 const goalRow = (g) => { const p = goalPct(g), num = g.kind === 'number';
   return `<button class="goal" data-a="goal" data-id="${esc(g.id)}"><span class="g1"><h3>${esc(tt(g))}</h3><span class="big">${num ? money(goalNow(g), g.unit) : `${g.steps.filter((s) => s.done).length}/${g.steps.length}`}</span></span><div class="bar"><i style="width:${p * 100}%"></i></div><small class="mut">${[P.PEOPLE.includes(g.who) ? g.who : '', num ? '→ ' + money(g.target_value, g.unit) : '', g.due_date ? fd(g.due_date, { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ')}</small></button>`; };
