@@ -358,13 +358,15 @@ async function subscribe() {
 const setMe = async () => { if (!demo) await supa.rpc('plan_set_me', { p_tz: TZ, p_lang: lang }); };
 
 // ---------- entrée ----------
-// Fin de l'ouverture : l'app est prête, on laisse finir un tour d'animation (une seule fois par lancement).
-let opened = false;
+// L'app se prépare derrière l'ouverture, qui dure 12 s (une fois par lancement ; toucher l'écran pour passer).
+const OPENING = 12000; let opened = false;
 function ready() {
   const s = $('#splash'); if (!s || opened) return; opened = true;
   let again; try { again = sessionStorage.getItem('bigee-vu'); sessionStorage.setItem('bigee-vu', '1'); } catch { /* stockage bloqué */ }
-  const calm = again || matchMedia('(prefers-reduced-motion:reduce)').matches;
-  setTimeout(() => { s.classList.add('out'); setTimeout(() => s.remove(), 300); }, calm ? 0 : Math.max(0, 1300 - performance.now()));
+  const calm = again || matchMedia('(prefers-reduced-motion:reduce)').matches, at = performance.now() - s.t0;
+  const off = () => { s.classList.add('out'); setTimeout(() => s.remove(), 370); };
+  if (calm) return off();
+  s.addEventListener('click', off, { once: true }); setTimeout(off, Math.max(0, OPENING - at));
 }
 const gate = (h, busy) => { ME = null; if (!busy) ready(); $('#root').innerHTML = `<div class="gate"><div class="hero"><h2>BiGee</h2>${art(1)}</div>${h}</div>`; };
 const loginView = (m = '') => gate(`<h1 style="margin-top:14px">${L('Se connecter', 'Sign in')}</h1><label>Email<input id="em" type="email" autocomplete="email"></label><label>${L('Mot de passe', 'Password')}<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="lerr">${esc(m)}</p><button class="b" data-a="login">${L('Se connecter', 'Sign in')}</button><button class="b o" style="margin-top:0" data-a="demo">${L('Démo', 'Demo')}</button>`);
