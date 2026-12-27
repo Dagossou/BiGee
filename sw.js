@@ -1,5 +1,5 @@
-// BiGee — service worker v11 (mise à jour immédiate + hors-ligne + notifications)
-const CACHE = 'bigee-v11';
+// BiGee — service worker v12 (mise à jour immédiate + hors-ligne + notifications)
+const CACHE = 'bigee-v12';
 const CORE = ['./', './index.html', './app.css', './app.js', './plan-core.js', './vendor/supabase.js', './manifest.webmanifest', './icon-192.png', './art-1.webp', './art-2.webp', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
