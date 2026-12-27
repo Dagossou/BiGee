@@ -363,7 +363,7 @@ const OPENING = 12000; let opened = false;
 function ready() {
   const s = $('#splash'); if (!s || opened) return; opened = true;
   let again; try { again = sessionStorage.getItem('bigee-vu'); sessionStorage.setItem('bigee-vu', '1'); } catch { /* stockage bloqué */ }
-  const calm = again || matchMedia('(prefers-reduced-motion:reduce)').matches, at = s.querySelector('.rg path').getAnimations?.()[0]?.currentTime ?? performance.now();
+  const calm = again || matchMedia('(prefers-reduced-motion:reduce)').matches, at = performance.now() - s.t0;
   const off = () => { s.classList.add('out'); setTimeout(() => s.remove(), 370); };
   if (calm) return off();
   s.addEventListener('click', off, { once: true }); setTimeout(off, Math.max(0, OPENING - at));

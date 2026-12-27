@@ -14,28 +14,78 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-/* Ouverture animée (12 s) : dans la page pour s'afficher avant tout le reste, au même endroit que le petit logo d'Android.
-   À chaque élan des flèches, deux arcs (orange : Diana, indigo : Daniel) avancent l'un vers l'autre ; le cercle se ferme et l'app s'ouvre. */
+/* Ouverture animée (12 s) : dans la page pour s'afficher avant tout le reste, au même endroit que le petit logo d'Android. */
 html,body{margin:0;background:#f4f3f8}
-#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#f4f3f8;transition:opacity .35s}
-#splash>svg{grid-area:1/1}
-#splash .lg{width:56px;height:56px;border-radius:15.4px;background:#261a66;overflow:hidden;transition:transform .35s ease-in;animation:sp-t 1.5s infinite}
-#splash .lg path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;animation:sp-g 1.5s infinite}
-#splash .lg .o{animation-delay:.09s}
-#splash .rg{width:132px;height:132px;overflow:visible;fill:none;stroke-width:3;stroke-linecap:round;opacity:0;transition:transform .35s ease-in;animation:sp-i .5s .25s forwards}
-#splash .rg path{stroke-dasharray:1 2;animation:sp-a 12s both}
-#splash .rg g{transform-origin:66px 66px;animation:sp-r 12s both}
-#splash.out{opacity:0}#splash.out>svg{transform:scale(1.3)}
-@keyframes sp-g{0%{transform:none;animation-timing-function:ease-out}14%{transform:translateX(-1.3px);animation-timing-function:cubic-bezier(.6,0,.9,.6)}36%{transform:translateX(25px);animation-timing-function:step-end}37%{transform:translateX(-25px);animation-timing-function:cubic-bezier(.15,.7,.3,1)}64%{transform:translateX(.9px);animation-timing-function:ease-in-out}76%,100%{transform:none}}
-@keyframes sp-t{0%,100%{scale:1}14%{scale:.94}36%{scale:1.04}64%,99%{scale:1}}
-@keyframes sp-i{to{opacity:1}}
-@keyframes sp-a{0%{stroke-dashoffset:1}3.00%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.3,.1,.2,1)}10.00%{stroke-dashoffset:0.875}15.50%{stroke-dashoffset:0.875;animation-timing-function:cubic-bezier(.3,.1,.2,1)}22.50%{stroke-dashoffset:0.75}28.00%{stroke-dashoffset:0.75;animation-timing-function:cubic-bezier(.3,.1,.2,1)}35.00%{stroke-dashoffset:0.625}40.50%{stroke-dashoffset:0.625;animation-timing-function:cubic-bezier(.3,.1,.2,1)}47.50%{stroke-dashoffset:0.5}53.00%{stroke-dashoffset:0.5;animation-timing-function:cubic-bezier(.3,.1,.2,1)}60.00%{stroke-dashoffset:0.375}65.50%{stroke-dashoffset:0.375;animation-timing-function:cubic-bezier(.3,.1,.2,1)}72.50%{stroke-dashoffset:0.25}78.00%{stroke-dashoffset:0.25;animation-timing-function:cubic-bezier(.3,.1,.2,1)}85.00%{stroke-dashoffset:0.125}90.50%{stroke-dashoffset:0.125;animation-timing-function:cubic-bezier(.3,.1,.2,1)}97.50%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
-@keyframes sp-r{0%{transform:rotate(0deg)}3.00%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}10.00%{transform:rotate(22.5deg)}15.50%{transform:rotate(22.5deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}22.50%{transform:rotate(45deg)}28.00%{transform:rotate(45deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}35.00%{transform:rotate(67.5deg)}40.50%{transform:rotate(67.5deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}47.50%{transform:rotate(90deg)}53.00%{transform:rotate(90deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}60.00%{transform:rotate(112.5deg)}65.50%{transform:rotate(112.5deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}72.50%{transform:rotate(135deg)}78.00%{transform:rotate(135deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}85.00%{transform:rotate(157.5deg)}90.50%{transform:rotate(157.5deg);animation-timing-function:cubic-bezier(.3,.1,.2,1)}97.50%{transform:rotate(180deg)}100%{transform:rotate(180deg)}}
-@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+#splash{position:fixed;inset:0;z-index:50;background:#f4f3f8;overflow:hidden;transition:opacity .35s}
+#splash>svg{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible}
+#splash>.lg{z-index:2;width:56px;height:56px;margin:-28px;border-radius:15.4px;background:#261a66;overflow:hidden}
+#splash .lg path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#splash.out{opacity:0}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg class="rg" viewBox="0 0 132 132"><circle cx="66" cy="66" r="58" stroke="#e3dff0"/><path pathLength="1" stroke="#ef5f18" d="M66 8a58 58 0 010 116"/><path pathLength="1" stroke="#261a66" d="M66 124a58 58 0 010-116"/><g stroke="none"><circle cx="66" cy="8" r="6" fill="#ef5f18"/><circle cx="66" cy="124" r="6" fill="#261a66"/></g></svg><svg class="lg" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.66) translate(-12.2 -12)"><path class="o" stroke="#ef5f18" d="M7.4 7.8l4.2 4.2-4.2 4.2"/><path stroke="#fff" d="M12.8 7.8l4.2 4.2-4.2 4.2"/></g></svg></div>
+<div id="splash" aria-hidden="true"><svg class="lg" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.66) translate(-12.2 -12)"><path stroke="#ef5f18" d="M7.4 7.8l4.2 4.2-4.2 4.2"/><path stroke="#fff" d="M12.8 7.8l4.2 4.2-4.2 4.2"/></g></svg></div>
+<script>
+// Ouverture : le nom sort du logo, deux balles (Diana, Daniel) rebondissent dessus, se rejoignent
+// et deviennent le point du « i » ; puis tout rentre dans le logo et l'app s'ouvre.
+(() => {
+  const box = document.getElementById('splash'), logo = box.firstChild; box.t0 = performance.now();
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches || !logo.animate) return;
+  // lettres B, i sans point, G, e, e : [largeur, tracé]
+  const NAME = [
+    [34.5, 'M3.3 0V-37.25H19.05Q22.9 -37.25 25.65 -35.95Q28.4 -34.65 29.85 -32.23Q31.3 -29.8 31.3 -26.35Q31.3 -23.9 29.95 -21.68Q28.6 -19.45 25.5 -17.95V-21.75Q28.45 -20.6 30.05 -19Q31.65 -17.4 32.25 -15.53Q32.85 -13.65 32.85 -11.6Q32.85 -6.1 29.2 -3.05Q25.55 0 19.05 0ZM11.05 -6.75H19.95Q22.3 -6.75 23.7 -8.1Q25.1 -9.45 25.1 -11.6Q25.1 -13.8 23.7 -15.15Q22.3 -16.5 19.95 -16.5H11.05ZM11.05 -23.25H19.6Q21.4 -23.25 22.48 -24.27Q23.55 -25.3 23.55 -27Q23.55 -28.7 22.48 -29.73Q21.4 -30.75 19.6 -30.75H11.05Z'],
+    [11.9, 'M2.2 0V-27.3H9.7V0Z'],
+    [40.2, 'M21.2 0.6Q17.2 0.6 13.75 -0.85Q10.3 -2.3 7.7 -4.9Q5.1 -7.5 3.65 -11Q2.2 -14.5 2.2 -18.65Q2.2 -22.8 3.6 -26.33Q5 -29.85 7.55 -32.42Q10.1 -35 13.53 -36.42Q16.95 -37.85 21 -37.85Q25.05 -37.85 28.27 -36.5Q31.5 -35.15 33.75 -32.9Q36 -30.65 36.95 -27.9L30.1 -24.6Q29.15 -27.3 26.78 -29.08Q24.4 -30.85 21 -30.85Q17.7 -30.85 15.2 -29.3Q12.7 -27.75 11.33 -25.02Q9.95 -22.3 9.95 -18.65Q9.95 -15 11.4 -12.25Q12.85 -9.5 15.38 -7.95Q17.9 -6.4 21.2 -6.4Q23.75 -6.4 25.98 -7.38Q28.2 -8.35 29.58 -10.2Q30.95 -12.05 30.95 -14.65V-17.75L34.5 -14.75H21V-21.25H38.7V-17.3Q38.7 -12.75 37.2 -9.38Q35.7 -6 33.18 -3.77Q30.65 -1.55 27.53 -0.47Q24.4 0.6 21.2 0.6Z'],
+    [30.55, 'M15.9 0.6Q11.55 0.6 8.35 -1.32Q5.15 -3.25 3.4 -6.5Q1.65 -9.75 1.65 -13.7Q1.65 -17.8 3.48 -21Q5.3 -24.2 8.4 -26.05Q11.5 -27.9 15.4 -27.9Q18.65 -27.9 21.15 -26.88Q23.65 -25.85 25.38 -24Q27.1 -22.15 28 -19.73Q28.9 -17.3 28.9 -14.45Q28.9 -13.65 28.83 -12.88Q28.75 -12.1 28.55 -11.55H8.1V-17.05H24.3L20.75 -14.45Q21.25 -16.6 20.7 -18.28Q20.15 -19.95 18.78 -20.93Q17.4 -21.9 15.4 -21.9Q13.45 -21.9 12.05 -20.95Q10.65 -20 9.95 -18.15Q9.25 -16.3 9.4 -13.65Q9.2 -11.35 9.95 -9.6Q10.7 -7.85 12.25 -6.88Q13.8 -5.9 16 -5.9Q18 -5.9 19.43 -6.7Q20.85 -7.5 21.65 -8.9L27.65 -6.05Q26.85 -4.05 25.12 -2.55Q23.4 -1.05 21.05 -0.22Q18.7 0.6 15.9 0.6Z'],
+    [30.55, 'M15.9 0.6Q11.55 0.6 8.35 -1.32Q5.15 -3.25 3.4 -6.5Q1.65 -9.75 1.65 -13.7Q1.65 -17.8 3.48 -21Q5.3 -24.2 8.4 -26.05Q11.5 -27.9 15.4 -27.9Q18.65 -27.9 21.15 -26.88Q23.65 -25.85 25.38 -24Q27.1 -22.15 28 -19.73Q28.9 -17.3 28.9 -14.45Q28.9 -13.65 28.83 -12.88Q28.75 -12.1 28.55 -11.55H8.1V-17.05H24.3L20.75 -14.45Q21.25 -16.6 20.7 -18.28Q20.15 -19.95 18.78 -20.93Q17.4 -21.9 15.4 -21.9Q13.45 -21.9 12.05 -20.95Q10.65 -20 9.95 -18.15Q9.25 -16.3 9.4 -13.65Q9.2 -11.35 9.95 -9.6Q10.7 -7.85 12.25 -6.88Q13.8 -5.9 16 -5.9Q18 -5.9 19.43 -6.7Q20.85 -7.5 21.65 -8.9L27.65 -6.05Q26.85 -4.05 25.12 -2.55Q23.4 -1.05 21.05 -0.22Q18.7 0.6 15.9 0.6Z']];
+  const { sin, exp, min, max, hypot, atan2, ceil, PI } = Math, clamp = x => max(0, min(1, x));
+  const ease = x => (x = clamp(x)) < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2, wave = x => sin(PI * clamp(x));
+  const draw = (z, html) => { box.insertAdjacentHTML('beforeend', `<svg style="z-index:${z}">${html}</svg>`); return box.lastChild; };
+  // joue la fonction frame(t) entre les instants a et b (ms) ; les images identiques sont sautées
+  const play = (el, a, b, frame, fill = 'both') => {
+    const n = ceil((b - a) / 17), all = Array.from({ length: n + 1 }, (_, i) => ({ ...frame(a + (b - a) * i / n), offset: i / n }));
+    const key = k => k && [k.transform, k.translate, k.scale, k.opacity].join(), keys = all.map(key);
+    el.animate(all.filter((_, i) => keys[i] !== keys[i - 1] || keys[i] !== keys[i + 1]), { delay: a, duration: b - a, fill });
+  };
+  // les flèches filent à droite et reviennent par la gauche
+  const run = (at, more) => logo.querySelectorAll('path').forEach((p, i) => p.animate([
+    { transform: 'none', easing: 'ease-out' }, { transform: 'translateX(-1.3px)', offset: .18, easing: 'cubic-bezier(.6,0,.9,.6)' },
+    { transform: 'translateX(25px)', offset: .47, easing: 'step-end' }, { transform: 'translateX(-25px)', offset: .48, easing: 'cubic-bezier(.15,.7,.3,1)' },
+    { transform: 'translateX(.9px)', offset: .85, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 1140, delay: at + (i ? 0 : 90), ...more }));
+  const ring = (x, y, color, at, r) => draw(1, `<g transform="translate(${x} ${y})"><circle r="${r}" fill="none" stroke="${color}" stroke-width="2.5" opacity="0"/></g>`).querySelector('circle')
+    .animate([{ opacity: 0, transform: 'scale(.15)' }, { opacity: .9, offset: .15 }, { opacity: 0, transform: 'scale(1)' }], { duration: 700, delay: at, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  const ORANGE = '#ef5f18', INDIGO = '#261a66', LILAC = '#a99cf0', BASE = 18, R = 5.4, MEET = 7500, LAND = 8060, SKY = -92;
+  const wide = NAME.reduce((s, n) => s + n[0], 67), home = 28 - wide / 2, X = []; NAME.reduce((x, [w]) => (X.push(x + w / 2), x + w), 69 - wide / 2);
+  const top = [36, 27, 36.5, 28, 28].map(h => BASE - h - R), edge = innerWidth / 2 + 20;
+  // points d'appui des balles : [instant, x, y, hauteur du saut, ce qui est touché (lettre ou 'l' pour le logo)]
+  const on = (t, k, h) => k === 'l' ? [t, home, -28 - R, h, k] : [t, X[k], top[k], h, k];
+  const diana = [[3300, edge, -190], on(4100, 4, 20), on(4850, 3, 58), on(5650, 2, 64), on(6500, 3, 70), [MEET, X[1], SKY, 44]];
+  const daniel = [[3650, -edge, -170], on(4500, 'l', 20), on(5250, 0, 58), on(6050, 'l', 64), on(6800, 0, 62), [MEET, X[1], SKY, 26]];
+  const hits = k => [...diana, ...daniel, [LAND, 0, 0, 0, 1]].filter(p => p[4] === k).map(p => p[0]);
+  const dip = (times, t) => times.reduce((s, h) => { const u = t - h; return s + (u < 0 || u > 520 ? 0 : sin(u / 200 * PI) * exp(-u / 170)); }, 0);
+  const at = (pts, t) => { let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++; const a = pts[i], b = pts[i + 1], u = clamp((t - a[0]) / (b[0] - a[0])); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u - 4 * b[3] * u * (1 - u)]; };
+
+  play(logo, 800, 11200, t => ({ translate: `${home * (ease((t - 900) / 800) - ease((t - 10350) / 750))}px 0` }));
+  hits('l').forEach(h => play(logo, h, h + 520, t => { const k = dip([h], t); return { scale: `${1 + .07 * k} ${1 - .13 * k}` }; }, 'none'));
+  NAME.forEach(([w, d], i) => play(draw(1, `<path d="${d}" transform="translate(${-w / 2} 0)" fill="${INDIGO}"/>`), 1200, 11100, t => {
+    const u = clamp((t - 1250 - i * 170) / 760), go = 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2, back = clamp((t - 10480 + i * 70) / 520) ** 2.2;
+    const s = max(.01, clamp(u * 2.2) * (1 - back * .85)), k = dip(hits(i), t);
+    return { transform: `translate(${home + (X[i] - home) * go * (1 - back)}px,${BASE * s - 15 * wave((t - 8650 - i * 110) / 480)}px) scale(${s * (1 + .1 * k)},${s * (1 - .2 * k)})`, opacity: u <= 0 || back >= .99 ? 0 : 1 };
+  }));
+  for (const [pts, color] of [[daniel, LILAC], [diana, ORANGE]]) play(draw(4, `<circle r="${R + 1.6}" fill="${color}"/>`), pts[0][0], MEET, t => {
+    const [x, y] = at(pts, t), [px, py] = at(pts, t - 14), v = min(.22, hypot(x - px, y - py) / 40);
+    return { transform: `translate(${x}px,${y}px) rotate(${atan2(y - py, x - px)}rad) scale(${1 + v},${1 - v * .7})`, opacity: t >= MEET || t <= pts[0][0] ? 0 : 1 };
+  });
+  play(draw(3, `<circle r="${R + .6}" fill="${ORANGE}"/>`), MEET - 20, 11000, t => {
+    const fall = clamp((t - MEET - 230) / (LAND - MEET - 230)) ** 2, back = clamp((t - 10410) / 520) ** 2.2;
+    const y = SKY + (BASE - 36.5 - SKY) * fall - 16 * wave((t - LAND) / 420) - 15 * wave((t - 8760) / 480);
+    return { transform: `translate(${X[1] + (home - X[1]) * back}px,${y * (1 - back)}px) scale(${(1 + .75 * wave((t - MEET) / 170)) * (1 - .85 * back)})`, opacity: t < MEET || back >= .99 ? 0 : 1 };
+  });
+  ring(X[1], SKY, ORANGE, MEET - 30, 42); ring(X[1], SKY, LILAC, MEET + 90, 58); ring(0, 0, ORANGE, 11150, 70); ring(0, 0, INDIGO, 11290, 98);
+  [850, 8500, 10780].forEach(t => run(t)); run(12100, { duration: 1500, iterations: Infinity }); // continue si le réseau est lent
+  logo.animate([{ scale: 1 }, { scale: 1.25, offset: .35, easing: 'ease-in-out' }, { scale: .97, offset: .7 }, { scale: 1 }], { duration: 600, delay: 11080, easing: 'ease-out' });
+})();
+</script>
 <!-- après l'ouverture, pour que l'animation parte sans attendre ces fichiers -->
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
