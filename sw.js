@@ -1,5 +1,5 @@
-// BiGee — service worker v10 (mise à jour immédiate + hors-ligne + notifications)
-const CACHE = 'bigee-v10';
+// BiGee — service worker v11 (mise à jour immédiate + hors-ligne + notifications)
+const CACHE = 'bigee-v11';
 const CORE = ['./', './index.html', './app.css', './app.js', './plan-core.js', './vendor/supabase.js', './manifest.webmanifest', './icon-192.png', './art-1.webp', './art-2.webp', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -51,7 +51,7 @@ self.addEventListener('push', (e) => {
   let data = { title: 'BiGee', body: 'Rappel' };
   try { if (e.data) data = e.data.json(); } catch (_) {}
   e.waitUntil(self.registration.showNotification(data.title || 'BiGee', {
-    body: data.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: data.tag
+    body: data.body || '', icon: 'icon-192.png', badge: 'icons/badge-96.png', tag: data.tag
   }));
 });
 

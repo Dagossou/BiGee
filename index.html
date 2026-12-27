@@ -14,22 +14,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-/* Ouverture animée (12 s) : dans la page pour s'afficher avant tout le reste, au même endroit que le petit logo d'Android. */
+/* Ouverture animée (12 s) : dans la page pour s'afficher avant tout le reste, au même endroit que l'image d'Android :
+   certains téléphones y agrandissent l'icône de l'app, qui n'est donc que deux petites flèches sur ce même fond. */
 html,body{margin:0;background:#f4f3f8}
 #splash{position:fixed;inset:0;z-index:50;background:#f4f3f8;overflow:hidden;transition:opacity .35s}
 #splash>svg{position:absolute;left:50%;top:50%;width:1px;height:1px;overflow:visible}
-#splash>.lg{z-index:2;width:56px;height:56px;margin:-28px;border-radius:15.4px;background:#261a66;overflow:hidden}
-#splash .lg path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#splash>.lg{z-index:2;width:56px;height:56px;margin:-28px;border-radius:15.4px;background:#261a66;overflow:hidden;opacity:0}
+#splash>.first{inset:0;margin:auto;width:16vw;max-width:72px;height:auto;aspect-ratio:119/107}
+#splash>.first path,#splash>.lg path{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 #splash.out{opacity:0}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg class="lg" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.66) translate(-12.2 -12)"><path stroke="#ef5f18" d="M7.4 7.8l4.2 4.2-4.2 4.2"/><path stroke="#fff" d="M12.8 7.8l4.2 4.2-4.2 4.2"/></g></svg></div>
+<div id="splash" aria-hidden="true"><svg class="first" viewBox="6.25 6.65 11.9 10.7"><path stroke="#ef5f18" d="M7.4 7.8l4.2 4.2-4.2 4.2"/><path stroke="#261a66" d="M12.8 7.8l4.2 4.2-4.2 4.2"/></svg><svg class="lg" viewBox="0 0 24 24"><g transform="translate(12 12) scale(.66) translate(-12.2 -12)"><path stroke="#ef5f18" d="M7.4 7.8l4.2 4.2-4.2 4.2"/><path stroke="#fff" d="M12.8 7.8l4.2 4.2-4.2 4.2"/></g></svg></div>
 <script>
-// Ouverture : le nom sort du logo, deux balles (Diana, Daniel) rebondissent dessus, se rejoignent
+// Ouverture : les deux flèches entrent dans le logo, le nom en sort, deux balles (Diana, Daniel) rebondissent dessus, se rejoignent
 // et deviennent le point du « i » ; puis tout rentre dans le logo et l'app s'ouvre.
 (() => {
-  const box = document.getElementById('splash'), logo = box.firstChild; box.t0 = performance.now();
+  const box = document.getElementById('splash'), [first, logo] = box.children; box.t0 = performance.now();
   if (matchMedia('(prefers-reduced-motion:reduce)').matches || !logo.animate) return;
   // lettres B, i sans point, G, e, e : [largeur, tracé]
   const NAME = [
@@ -65,6 +67,8 @@ html,body{margin:0;background:#f4f3f8}
   const dip = (times, t) => times.reduce((s, h) => { const u = t - h; return s + (u < 0 || u > 520 ? 0 : sin(u / 200 * PI) * exp(-u / 170)); }, 0);
   const at = (pts, t) => { let i = 0; while (i < pts.length - 2 && t > pts[i + 1][0]) i++; const a = pts[i], b = pts[i + 1], u = clamp((t - a[0]) / (b[0] - a[0])); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u - 4 * b[3] * u * (1 - u)]; };
 
+  first.animate([{ scale: 1, opacity: 1, easing: 'cubic-bezier(.5,0,.3,1)' }, { scale: .3, opacity: 1, offset: .9 }, { scale: .3, opacity: 0 }], { duration: 560, delay: 220, fill: 'both' });
+  logo.animate([{ opacity: 0, transform: 'scale(.2)' }, { opacity: 1, offset: .2 }, { opacity: 1, transform: 'scale(1.12)', offset: .7, easing: 'ease-in-out' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 320, fill: 'both', easing: 'cubic-bezier(.3,.6,.3,1)' });
   play(logo, 800, 11200, t => ({ translate: `${home * (ease((t - 900) / 800) - ease((t - 10350) / 750))}px 0` }));
   hits('l').forEach(h => play(logo, h, h + 520, t => { const k = dip([h], t); return { scale: `${1 + .07 * k} ${1 - .13 * k}` }; }, 'none'));
   NAME.forEach(([w, d], i) => play(draw(1, `<path d="${d}" transform="translate(${-w / 2} 0)" fill="${INDIGO}"/>`), 1200, 11100, t => {
