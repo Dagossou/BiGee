@@ -16,11 +16,27 @@ const today = () => P.today(TZ);
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
 // ---------- icônes et domaines ----------
-const IC = { check: 'M5 12.5l4.5 4.5L19 7.5', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', x: 'M6 6l12 12M18 6L6 18', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', down: 'M5 9l7 7 7-7', book: 'M12 6c-2-1.6-5-2-8-2v14c3 0 6 .4 8 2 2-1.6 5-2 8-2V4c-3 0-6 .4-8 2zM12 6v14', go: 'M5 6l6 6-6 6M12 6l6 6-6 6',
-  home: 'M4 10.5L12 4l8 6.5V19a1.5 1.5 0 01-1.5 1.5h-13A1.5 1.5 0 014 19zM12 16.5v-2',
-  sun: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5', cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', two: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 6.5M17.5 14.3c2.4.7 4 2.8 4 5.7',
-  spirituel: 'M12 3v18M6.5 8.5h11', sante: 'M3 12h4l2.5-6 4.5 12 2.5-6H21', relation: 'M12 20S4 15 4 9.2A4.2 4.2 0 0112 7a4.2 4.2 0 018 2.2C20 15 12 20 12 20z', finances: 'M12 3v18M16.5 7.5C15.5 6 14 5.5 12 5.5c-2.5 0-4.5 1.2-4.5 3.2 0 4.3 9.3 2.2 9.3 6.6 0 2-2.1 3.2-4.8 3.2-2.3 0-4.1-.8-5-2.5', carriere: 'M3.5 8h17v11.5h-17zM8.5 8V4.5h7V8M3.5 13h17', mariage: 'M9 21a6 6 0 100-12 6 6 0 000 12zM15 21a6 6 0 100-12M15 9a6 6 0 00-3 .8M9.5 3h5l-2.5 3.5z' };
-const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+// Chaque icône : un simple trait arrondi, sans remplissage. Mains et cœur : Phosphor Icons (© 2020 Phosphor Icons, licence MIT).
+const IC = {
+  home: 'M40 122a24 24 0 018-17.8l64-58a24 24 0 0132 0l64 58a24 24 0 018 17.8v70a24 24 0 01-24 24H64a24 24 0 01-24-24zM104 216v-44a24 24 0 0148 0v44',
+  cal: 'M64 40h128a24 24 0 0124 24v128a24 24 0 01-24 24H64a24 24 0 01-24-24V64a24 24 0 0124-24zM80 24v32M176 24v32M40 96h176',
+  grid: 'M62 44h32a18 18 0 0118 18v32a18 18 0 01-18 18h-32a18 18 0 01-18-18v-32a18 18 0 0118-18zM162 44h32a18 18 0 0118 18v32a18 18 0 01-18 18h-32a18 18 0 01-18-18v-32a18 18 0 0118-18zM62 144h32a18 18 0 0118 18v32a18 18 0 01-18 18h-32a18 18 0 01-18-18v-32a18 18 0 0118-18zM162 144h32a18 18 0 0118 18v32a18 18 0 01-18 18h-32a18 18 0 01-18-18v-32a18 18 0 0118-18z',
+  book: 'M128 88a32 32 0 0132-32h52a20 20 0 0120 20v104a20 20 0 01-20 20h-52a32 32 0 00-32 32M128 88a32 32 0 00-32-32H44a20 20 0 00-20 20v104a20 20 0 0020 20h52a32 32 0 0132 32V88',
+  spirituel: 'M141.78,16h0A13.77,13.77,0,0,1,155,25.78L192,148l20.27,20.27-45,43-29.94-29.94A32,32,0,0,1,128,158.75v-129A13.78,13.78,0,0,1,141.78,16ZM167.31,211.31l18.35,18.35a8,8,0,0,0,11.31,0L229.66,197a8,8,0,0,0,0-11.31l-18.35-18.35M118.63,181.37,88.69,211.31l-44-44L64,148,101,25.78A13.77,13.77,0,0,1,114.22,16h0A13.78,13.78,0,0,1,128,29.78v129A32,32,0,0,1,118.63,181.37ZM44.69,167.31,26.34,185.66a8,8,0,0,0,0,11.31L59,229.66a8,8,0,0,0,11.31,0l18.35-18.35',
+  sante: 'M72 56h8a16 16 0 0116 16v112a16 16 0 01-16 16h-8a16 16 0 01-16-16V72a16 16 0 0116-16zM176 56h8a16 16 0 0116 16v112a16 16 0 01-16 16h-8a16 16 0 01-16-16V72a16 16 0 0116-16zM200 84h8a20 20 0 0120 20v48a20 20 0 01-20 20h-8M56 84h-8a20 20 0 00-20 20v48a20 20 0 0020 20h8M96 128h64M228 128h16M12 128h16',
+  relation: 'M128,224S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32a54,54,0,0,1,54,54C232,168,128,224,128,224Z',
+  finances: 'M40 56v128a24 24 0 0024 24h136a24 24 0 0024-24v-84a24 24 0 00-24-24H60a20 20 0 010-40h128M174 142a4 4 0 108 0a4 4 0 10-8 0',
+  carriere: 'M56 68h144a24 24 0 0124 24v92a24 24 0 01-24 24H56a24 24 0 01-24-24V92a24 24 0 0124-24zM168 68V56a24 24 0 00-24-24h-32a24 24 0 00-24 24v12M224 122a191 191 0 01-96 26a191 191 0 01-96-26M112 116h32',
+  mariage: 'M96 28h64l24 28-56 48-56-48zM72 56h112M64 164a64 64 0 10128 0 64 64 0 10-128 0',
+  check: 'M56 136l48 48L204 76',
+  plus: 'M128 44v168M44 128h168',
+  minus: 'M44 128h168',
+  x: 'M64 64l128 128M192 64L64 192',
+  left: 'M160 48l-80 80 80 80',
+  right: 'M96 48l80 80-80 80',
+  down: 'M48 96l80 80 80-80',
+};
+const ic = (n) => `<svg class="i" viewBox="0 0 256 256" aria-hidden="true"><path pathLength="1" d="${IC[n]}"/></svg>`;
 const DOM = { spirituel: ['Spirituel', 'Spiritual'], sante: ['Santé', 'Health'], relation: ['Relation', 'Relationship'], finances: ['Finances', 'Finances'], carriere: ['Carrière', 'Career'], mariage: ['Mariage', 'Wedding'] };
 const dn = (k) => L(...(DOM[k] || [k, k]));
 const WHO = { Diana: ['Diana', 'Diana'], Daniel: ['Daniel', 'Daniel'], Ensemble: ['Ensemble', 'Together'], Chacun: ['Chacun', 'Each of us'] };
@@ -211,7 +227,7 @@ function render() {
   if (!ME) return; document.documentElement.lang = lang;
   let nav = $('#root nav'); const fresh = !nav;
   if (fresh) {
-    $('#root').innerHTML = `<div id="app"></div><nav><div class="dock"><span class="cut"><span class="mv"><svg viewBox="0 0 800 110" aria-hidden="true"><path d="${BAR}"/></svg></span></span><span class="mv"><span class="ball">${NAV.map(([, i]) => ic(i).replace('<path', '<path pathLength="1"')).join('')}</span></span>${NAV.map(([v, i]) => `<button data-a="nav" data-v="${v}">${ic(i)}</button>`).join('')}</div></nav>`;
+    $('#root').innerHTML = `<div id="app"></div><nav><div class="dock"><span class="cut"><span class="mv"><svg viewBox="0 0 800 110" aria-hidden="true"><path d="${BAR}"/></svg></span></span><span class="mv"><span class="ball">${NAV.map(([, i]) => ic(i)).join('')}</span></span>${NAV.map(([v, i]) => `<button data-a="nav" data-v="${v}">${ic(i)}</button>`).join('')}</div></nav>`;
     nav = $('#root nav');
   }
   $('#app').innerHTML = { jour: vJour, plan: vPlan, doms: vDoms, dom: vDom, nous: vNous }[view]();
