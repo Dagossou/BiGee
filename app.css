@@ -9,7 +9,7 @@ body{background:var(--bg);color:var(--ink);font:500 16px/1.4 "Plus Jakarta Sans"
 h1,h2,h3,p{margin:0}h1,h2,h3,b{font-weight:600}h1{font-size:17px;line-height:1.25;letter-spacing:-.01em}h1,h2,h3{word-spacing:.08em}h2{font-size:21px;line-height:1.25;letter-spacing:-.015em}h3{font-size:17px;line-height:1.25;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:start}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
-svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}.tint{fill:currentColor;stroke:none;opacity:.2}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
 .mut{color:var(--mut)}small,.sm{font-size:14px}[hidden]{display:none!important}
 .b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:10px 20px;border-radius:var(--r);background:var(--go);color:var(--goink);font-weight:600;width:100%;text-decoration:none}
 .b.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge)}.b.bad{background:none;color:var(--bad);box-shadow:inset 0 0 0 1px currentColor}
